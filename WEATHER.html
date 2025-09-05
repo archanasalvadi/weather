@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather App</title>
+    <link rel="stylesheet" href="WEATHER.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fjalla+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+    <div class="main">
+        <div class="box">
+            <div class="input">
+                <input id="city" type="text" placeholder="Enter city">
+                <button class="inp-button"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+            <div class="box-main">
+                <h1 id="country"></h1>
+                <img id="weather-icon" src="clouds.png" alt="">
+                <h1 id="temp">23°C</h1>
+                <p id="des">Weather Info</p>
+                <div class="two">
+                    <div class="inner">
+                        <div class="hum">
+                            <img src="humidity.png" alt="">
+                            <h1 id="humidity">--%</h1>
+                        </div>
+                        <p>Humidity</p>
+                    </div>
+                    <div class="inner">
+                        <div class="wind">
+                            <img src="wind.png" alt="">
+                            <h1 id="wind">-- km/h</h1>
+                        </div>
+                        <p>Wind Speed</p>
+                    </div>
+                </div>
+            </div>
+            <p id="err">City Name is Invalid</p>
+        </div>
+    </div>
+    <script> const apiKey = "d68f0d55a8484273c938b513bc76cc54"; // replace with your OpenWeatherMap key
+
+const btn = document.querySelector(".inp-button");
+const input = document.querySelector("#city");
+const country = document.querySelector("#country");
+const temp = document.querySelector("#temp");
+const des = document.querySelector("#des");
+const humidity = document.querySelector("#humidity");
+const wind = document.querySelector("#wind");
+const err = document.querySelector("#err");
+
+async function getWeather(city) {
+    try {
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("City not found");
+
+        const data = await res.json();
+
+        country.innerText = `${data.name}, ${data.sys.country}`;
+        temp.innerText = `${Math.round(data.main.temp)}°C`;
+        des.innerText = data.weather[0].description;
+        humidity.innerText = `${data.main.humidity}%`;
+        wind.innerText = `${data.wind.speed} km/h`;
+
+        err.style.display = "none"; // hide error if success
+    } catch (error) {
+        // show error message
+        err.style.display = "block";
+        country.innerText = "";
+        temp.innerText = "";
+        des.innerText = "";
+        humidity.innerText = "";
+        wind.innerText = "";
+    }
+}
+
+// when button clicked
+btn.addEventListener("click", () => {
+    const city = input.value.trim();
+    if (city) getWeather(city);
+});
+
+// also allow Enter key
+input.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+        btn.click();
+    }
+});
+</script>
+</body>
+</html>
